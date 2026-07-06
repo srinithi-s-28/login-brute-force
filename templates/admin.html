@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Security Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="admin-panel">
+            <h2>🛡️ Security Admin Panel</h2>
+            
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <h3>{{ stats.total_blocked }}</h3>
+                    <p>Currently Blocked IPs</p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🚫 Blocked IP Addresses</h3>
+                {% if stats.blocked_ips %}
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>IP Address</th>
+                                <th>Blocked Until</th>
+                                <th>Blocked At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ip in stats.blocked_ips %}
+                            <tr>
+                                <td>{{ ip.ip_address }}</td>
+                                <td>{{ ip.blocked_until }}</td>
+                                <td>{{ ip.created_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="no-data">No IPs currently blocked</p>
+                {% endif %}
+            </div>
+            
+            <div class="section">
+                <h3>📊 Recent Login Attempts</h3>
+                {% if stats.recent_attempts %}
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>IP Address</th>
+                                <th>Username</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attempt in stats.recent_attempts %}
+                            <tr class="status-{{ attempt.status.lower() }}">
+                                <td>{{ attempt.timestamp }}</td>
+                                <td>{{ attempt.ip_address }}</td>
+                                <td>{{ attempt.username }}</td>
+                                <td>
+                                    <span class="status-badge status-{{ attempt.status.lower() }}">
+                                        {{ attempt.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="no-data">No recent attempts</p>
+                {% endif %}
+            </div>
+            
+            <div class="actions">
+                <a href="{{ url_for('index') }}" class="btn">Back to Login</a>
+                <button onclick="location.reload()" class="btn btn-secondary">Refresh</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
